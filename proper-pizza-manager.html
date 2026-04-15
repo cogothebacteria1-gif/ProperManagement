@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Proper Pizza — Weekly Manager</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="proper-pizza-manager.css">
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="app-header">
+  <div class="logo-area">
+    <img class="logo-img" src="../Proper pizza prep/properpizzacafeandbar_logo.png" alt="Proper Pizza">
+    <div class="logo-text">
+      <span class="brand">Proper Pizza</span>
+      <span class="sub">Victoria Point · Weekly Manager</span>
+    </div>
+  </div>
+  <div class="week-selector">
+    <label>Week Ending</label>
+    <input type="date" class="week-input" id="weekEndingInput">
+  </div>
+  <div class="header-actions">
+    <button class="btn-icon" onclick="saveAll()">&#128190; Save</button>
+    <button class="btn-icon" onclick="showTab('export')">&#128228; Export</button>
+  </div>
+</header>
+
+<div class="app-body">
+
+  <!-- TAB NAV -->
+  <nav class="tab-nav">
+    <button class="tab-btn active" onclick="showTab('dashboard')" data-tab="dashboard"><span class="tab-emoji">&#128202;</span>Dashboard</button>
+    <button class="tab-btn" onclick="showTab('daily')" data-tab="daily"><span class="tab-emoji">&#128221;</span>Daily Entry</button>
+    <button class="tab-btn" onclick="showTab('summary')" data-tab="summary"><span class="tab-emoji">&#128203;</span>Weekly Summary</button>
+    <button class="tab-btn" onclick="showTab('upsell')" data-tab="upsell"><span class="tab-emoji">&#127775;</span>Upsell Tracker</button>
+    <button class="tab-btn" onclick="showTab('duty')" data-tab="duty"><span class="tab-emoji">&#128100;</span>Duty Roster</button>
+    <button class="tab-btn" onclick="showTab('export')" data-tab="export"><span class="tab-emoji">&#128228;</span>Export</button>
+  </nav>
+
+  <!-- DASHBOARD -->
+  <div class="panel active" id="panel-dashboard">
+    <div class="week-banner">
+      <div>
+        <div class="week-banner-title" id="dashWeekTitle">Week of —</div>
+        <div class="week-banner-sub">VICTORIA POINT SHOPPING CENTRE · SHOP E14</div>
+      </div>
+      <div class="forecast-display">
+        <div class="forecast-label">Weekly Forecast</div>
+        <div class="forecast-value" id="dashForecastTotal">$0</div>
+      </div>
+    </div>
+
+    <div class="kpi-grid" id="kpiGrid">
+      <div class="kpi-card" id="kpi-sales">
+        <div class="kpi-label">WTD Nett Sales</div>
+        <div class="kpi-value" id="kpiSales">$0</div>
+        <div class="kpi-sub">vs forecast <span id="kpiSalesForecast">$0</span></div>
+        <span class="kpi-badge badge-neutral" id="kpiSalesBadge">No data</span>
+      </div>
+      <div class="kpi-card" id="kpi-labour">
+        <div class="kpi-label">Labour WTD %</div>
+        <div class="kpi-value" id="kpiLabour">—%</div>
+        <div class="kpi-sub">Budget: 30% of forecast</div>
+        <span class="kpi-badge badge-neutral" id="kpiLabourBadge">No data</span>
+      </div>
+      <div class="kpi-card" id="kpi-cogs">
+        <div class="kpi-label">CoGS WTD %</div>
+        <div class="kpi-value" id="kpiCogs">—%</div>
+        <div class="kpi-sub">Budget: 28% of forecast</div>
+        <span class="kpi-badge badge-neutral" id="kpiCogsBadge">No data</span>
+      </div>
+      <div class="kpi-card" id="kpi-variance">
+        <div class="kpi-label">Sales Variance</div>
+        <div class="kpi-value" id="kpiVariance">$0</div>
+        <div class="kpi-sub">Actual vs Forecast</div>
+        <span class="kpi-badge badge-neutral" id="kpiVarianceBadge">No data</span>
+      </div>
+      <div class="kpi-card" id="kpi-labour-spend">
+        <div class="kpi-label">Labour Spend WTD</div>
+        <div class="kpi-value" id="kpiLabourSpend">$0</div>
+        <div class="kpi-sub">Budget: <span id="kpiLabourBudget">$0</span></div>
+        <span class="kpi-badge badge-neutral" id="kpiLabourSpendBadge">No data</span>
+      </div>
+      <div class="kpi-card" id="kpi-cogs-spend">
+        <div class="kpi-label">CoGS Spend WTD</div>
+        <div class="kpi-value" id="kpiCogsSpend">$0</div>
+        <div class="kpi-sub">Budget: <span id="kpiCogsBudget">$0</span></div>
+        <span class="kpi-badge badge-neutral" id="kpiCogsSpendBadge">No data</span>
+      </div>
+    </div>
+
+    <div class="charts-row">
+      <div class="chart-card">
+        <div class="chart-title">&#128200; Daily Sales: Forecast vs Actual</div>
+        <div class="bar-chart" id="salesBarChart"></div>
+        <div class="chart-legend">
+          <span><span class="legend-dot" style="background:var(--green-light);opacity:.7"></span>Forecast</span>
+          <span><span class="legend-dot" style="background:var(--green)"></span>Actual</span>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">&#128201; Labour &amp; CoGS % vs Target</div>
+        <div class="pct-chart" id="pctChartWrap">
+          <svg class="line-chart" id="pctChart" viewBox="0 0 300 100" preserveAspectRatio="none"></svg>
+        </div>
+        <div class="chart-legend">
+          <span><span class="legend-dot" style="background:var(--green)"></span>Labour%</span>
+          <span><span class="legend-dot" style="background:var(--gold-dark)"></span>CoGS%</span>
+          <span><span class="legend-dot" style="background:var(--red-light);opacity:.5"></span>Target</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="alerts-section" id="alertsSection"></div>
+  </div>
+
+  <!-- DAILY ENTRY -->
+  <div class="panel" id="panel-daily">
+    <div class="section-header-bar">
+      <div class="panel-title">Daily Entry</div>
+    </div>
+
+    <div class="day-selector" id="daySelectorBtns"></div>
+
+    <div class="entry-grid" id="dailyEntryGrid">
+      <div class="entry-section">
+        <div class="section-title">&#128176; Sales</div>
+        <div class="field-row">
+          <label>Takings Received ($)</label>
+          <input type="number" class="field-input" id="inp-takings" placeholder="0.00" oninput="calcDay()">
+        </div>
+        <div class="calc-row">
+          <span class="calc-label">÷ 11 = GST Amount</span>
+          <span class="calc-value" id="calc-gst">$0.00</span>
+        </div>
+        <div class="calc-row">
+          <span class="calc-label">Actual Nett Sales</span>
+          <span class="calc-value" id="calc-nett">$0.00</span>
+        </div>
+        <div class="calc-row">
+          <span class="calc-label">Variance to Forecast</span>
+          <span class="calc-value" id="calc-variance">$0.00</span>
+        </div>
+        <div class="calc-row">
+          <span class="calc-label">WTD Sales</span>
+          <span class="calc-value" id="calc-wtd-sales">$0.00</span>
+        </div>
+      </div>
+
+      <div class="entry-section">
+        <div class="section-title">&#128119; Labour</div>
+        <div class="field-row">
+          <label>Labour Spend Today ($)</label>
+          <input type="number" class="field-input" id="inp-labour" placeholder="0.00" oninput="calcDay()">
+        </div>
+        <div class="calc-row">
+          <span class="calc-label">Budget (30% forecast)</span>
+          <span class="calc-value" id="calc-labour-budget">$0.00</span>
+        </div>
+        <div class="calc-row">
+          <span class="calc-label">Labour Spend WTD</span>
+          <span class="calc-value" id="calc-labour-wtd">$0.00</span>
+        </div>
+        <div class="calc-row">
+          <span class="calc-label">Labour WTD %</span>
+          <span class="calc-value" id="calc-labour-pct">—</span>
+        </div>
+      </div>
+
+      <div class="entry-section full">
+        <div class="section-title">&#129534; CoGS — Supplier Invoices</div>
+        <div class="suppliers-grid" id="suppliersGrid"></div>
+        <div class="divider"></div>
+        <div style="display:flex; gap:2rem; flex-wrap:wrap;">
+          <div class="calc-row" style="flex:1; min-width:180px;">
+            <span class="calc-label">Daily Total CoGS</span>
+            <span class="calc-value" id="calc-cogs-today">$0.00</span>
+          </div>
+          <div class="calc-row" style="flex:1; min-width:180px;">
+            <span class="calc-label">CoGS WTD Spend</span>
+            <span class="calc-value" id="calc-cogs-wtd">$0.00</span>
+          </div>
+          <div class="calc-row" style="flex:1; min-width:180px;">
+            <span class="calc-label">CoGS WTD %</span>
+            <span class="calc-value" id="calc-cogs-pct">—</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WEEKLY SUMMARY -->
+  <div class="panel" id="panel-summary">
+    <div class="section-header-bar">
+      <div class="panel-title">Weekly Summary</div>
+    </div>
+    <div class="summary-table-wrap">
+      <table class="summary-table" id="summaryTable">
+        <thead>
+          <tr>
+            <th>Metric</th>
+            <th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th><th>Sun</th><th>WTD Total</th>
+          </tr>
+        </thead>
+        <tbody id="summaryBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- UPSELL TRACKER -->
+  <div class="panel" id="panel-upsell">
+    <div class="section-header-bar">
+      <div class="panel-title">Upsell Tracker</div>
+    </div>
+    <div class="upsell-grid" id="upsellGrid"></div>
+  </div>
+
+  <!-- DUTY ROSTER -->
+  <div class="panel" id="panel-duty">
+    <div class="section-header-bar">
+      <div class="panel-title">Duty Roster</div>
+    </div>
+    <div class="summary-table-wrap">
+      <table class="duty-table" id="dutyTable">
+        <thead>
+          <tr>
+            <th>Role</th>
+            <th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th><th>Sun</th>
+          </tr>
+        </thead>
+        <tbody id="dutyBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- EXPORT -->
+  <div class="panel" id="panel-export">
+    <div class="section-header-bar">
+      <div class="panel-title">Export Report</div>
+    </div>
+    <div class="export-section">
+      <div class="export-title">Weekly Management Report</div>
+      <div class="export-sub">Proper Pizza Café &amp; Bar — Victoria Point</div>
+      <div class="export-preview" id="exportPreview"></div>
+      <button class="btn-primary" onclick="copyReport()">&#128203; Copy to Clipboard</button>
+      &nbsp;
+      <button class="btn-primary" onclick="window.print()" style="background:linear-gradient(135deg,#a87928,#7a5a1a)">&#128424; Print</button>
+    </div>
+
+    <div class="export-section migrate-section">
+      <div class="export-title">&#128257; Data Migration</div>
+      <div class="export-sub">Transfer saved weeks from another device or browser instance</div>
+      <div class="migrate-actions">
+        <button class="btn-primary" onclick="exportAllData()">&#128229; Export all weeks (JSON)</button>
+        &nbsp;
+        <button class="btn-primary" style="background:linear-gradient(135deg,#a87928,#7a5a1a)" onclick="importAllData()">&#128228; Import pasted data</button>
+      </div>
+      <textarea class="migrate-textarea" id="migrateArea" placeholder="Paste exported JSON here to import data from another browser or device..."></textarea>
+    </div>
+  </div>
+
+</div>
+
+<!-- PIN OVERLAY -->
+<div class="pin-overlay" id="pinOverlay">
+  <div class="pin-card">
+    <img class="pin-logo" src="../Proper pizza prep/properpizzacafeandbar_logo.png" alt="Proper Pizza">
+    <img class="pin-proppy" src="../Proper pizza prep/proppy.png" alt="Proppy">
+    <div class="pin-title">Weekly Manager</div>
+    <div class="pin-sub">Victoria Point &middot; Enter your access code</div>
+    <div class="pin-row" id="pinRow">
+      <input class="pin-digit" type="password" maxlength="1" inputmode="numeric" pattern="[0-9]" autocomplete="off">
+      <input class="pin-digit" type="password" maxlength="1" inputmode="numeric" pattern="[0-9]" autocomplete="off">
+      <input class="pin-digit" type="password" maxlength="1" inputmode="numeric" pattern="[0-9]" autocomplete="off">
+      <input class="pin-digit" type="password" maxlength="1" inputmode="numeric" pattern="[0-9]" autocomplete="off">
+      <input class="pin-digit" type="password" maxlength="1" inputmode="numeric" pattern="[0-9]" autocomplete="off">
+    </div>
+    <div class="pin-error" id="pinError"></div>
+  </div>
+</div>
+
+<!-- PROPPY MASCOT -->
+<div class="proppy-widget" id="proppyWidget">
+  <div class="proppy-bubble" id="proppyBubble">
+    <button class="proppy-close" onclick="proppyClose()" title="Close">&#10005;</button>
+    <div class="proppy-badge" id="proppyBadge">TIP</div>
+    <div class="proppy-text" id="proppyText"></div>
+    <div class="proppy-actions">
+      <button class="proppy-btn" onclick="proppyNext()">Next</button>
+      <button class="proppy-btn proppy-btn-gold" onclick="proppyJoke()">Tell me a joke &#127829;</button>
+    </div>
+  </div>
+  <img class="proppy-img" id="proppyImg" src="../Proper pizza prep/proppy.png" alt="Proppy" onclick="proppyToggle()" title="Ask Proppy for a tip!">
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="proper-pizza-manager.js"></script>
+</body>
+</html>
